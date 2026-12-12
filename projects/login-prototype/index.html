@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f1">
+  <meta name="description" content="简洁的登录页面交互原型">
+  <title>登录 · Luma</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <section class="login-card" aria-labelledby="page-title">
+      <a class="brand" href="#top" aria-label="Luma 首页" id="top"><span class="brand-mark" aria-hidden="true">✳</span><span>Luma</span></a>
+      <div class="intro">
+        <p class="eyebrow">欢迎回来</p>
+        <h1 id="page-title">登录你的账户</h1>
+        <p class="subhead">继续你的美好一天。</p>
+      </div>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">邮箱地址</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="email-error">
+          <p class="error" id="email-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="password">密码</label><button class="text-button" type="button" id="forgot-password">忘记密码？</button></div>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="至少 8 位字符" required minlength="8" aria-describedby="password-error">
+            <button class="toggle-password" type="button" id="toggle-password" aria-label="显示密码" aria-pressed="false"><span aria-hidden="true">显示</span></button>
+          </div>
+          <p class="error" id="password-error" aria-live="polite"></p>
+        </div>
+        <label class="remember"><input type="checkbox" name="remember"><span class="checkmark" aria-hidden="true"></span><span>记住我</span></label>
+        <button class="submit-button" type="submit">登录 <span aria-hidden="true">→</span></button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="signup">还没有账户？ <a href="#signup" id="signup-link">创建账户</a></p>
+      <p class="privacy-note"><span aria-hidden="true">●</span> 安全、私密，始终由你掌控</p>
+    </section>
+    <aside class="side-panel" aria-label="品牌介绍">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="side-copy"><span class="sparkle" aria-hidden="true">✦</span><p>让每一个<br>灵感，都有回响。</p><span class="side-caption">你的空间，随时准备好。</span></div>
+      <div class="side-footer"><span>专注当下</span><span>© 2025 Luma</span></div>
+    </aside>
+  </main>
+  <footer class="page-footer"><span>© 2025 Luma Studio</span><a href="#privacy">隐私</a><a href="#terms">条款</a></footer>
+</body>
+</html>

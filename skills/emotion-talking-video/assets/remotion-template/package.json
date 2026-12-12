@@ -1,0 +1,24 @@
+{
+  "name": "emotion-talking-video-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts --props=timeline.json",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts TalkingVideo final.mp4 --props=timeline.json --codec=h264 --audio-codec=aac --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.540",
+    "@remotion/cli": "4.0.540",
+    "@remotion/fonts": "4.0.540",
+    "@remotion/media": "4.0.540",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.540"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.0",
+    "typescript": "5.9.3"
+  }
+}

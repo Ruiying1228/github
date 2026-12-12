@@ -1,0 +1,4 @@
+interface:
+  display_name: "广告海报创意总监"
+  short_description: "将客户需求转化为可执行的专业海报方案，确认后调用生图技能制作并检查成图"
+  default_prompt: "使用 $poster-art-director，根据我的客户需求制定专业海报方案，等我确认后再调用 imagegen 生成海报。"

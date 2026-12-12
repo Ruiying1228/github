@@ -1,0 +1,43 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*.jks
+*.keystore
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+credentials.json
+credentials/
+.aws/
+.ssh/
+.config/gcloud/
+secrets/
+
+# Local editor and tooling state
+.idea/
+.vscode/
+.history/
+
+# Common dependency and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Python local environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]

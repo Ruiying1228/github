@@ -1,0 +1,4 @@
+interface:
+  display_name: "商品广告视频"
+  short_description: "从商品图片完成广告策划、分镜确认、视频生成与长片拼接，交付成品 MP4"
+  default_prompt: "使用 $product-ad-video，根据我的商品图片设计广告方案，确认后生成分镜，再确认并制作成品视频。"

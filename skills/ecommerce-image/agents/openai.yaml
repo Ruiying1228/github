@@ -1,0 +1,4 @@
+interface:
+  display_name: "电商商品视觉"
+  short_description: "基于商品图规划电商视觉，先确认方案，再生成并检查多品类商品图片"
+  default_prompt: "使用 $ecommerce-image 分析我提供的商品图和资料，列出假设并提交完整电商视觉方案，确认后再生图。"

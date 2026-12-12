@@ -1,0 +1,4 @@
+interface:
+  display_name: "QQ 邮箱项目归档草稿"
+  short_description: "整理近期项目、标注时间并上传成果，保存为发给自己的 QQ 邮件草稿"
+  default_prompt: "请使用 $qq-mail-project-drafts 打开 QQ 邮箱，让我手动登录，将近期项目分组、整理说明与附件，标注项目时间，保存为发给自己的草稿。"

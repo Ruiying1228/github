@@ -1,0 +1,4 @@
+interface:
+  display_name: "emotion talking video"
+  short_description: "将实录口播、脚本和辅助素材制作成简洁专业的讲解视频，交付 MP4 与 Remotion 项目"
+  default_prompt: "请使用 $emotion-talking-video，根据我的口播视频、脚本和辅助素材制作一条专业讲解视频；先检查缺失信息。"

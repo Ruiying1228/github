@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ruiying1228 的 AI 工作流、Skill、产品原型与生成式视觉作品集。">
+  <meta name="theme-color" content="#f3eee4">
+  <title>AI 作品集 | Ruiying1228</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3eee4;
+      --ink: #252321;
+      --muted: #625d55;
+      --line: #c9c0b2;
+      --red: #a43d2f;
+      --blue: #31506e;
+      --white: #fbf9f4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.7; }
+    a { color: inherit; text-underline-offset: 4px; }
+    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    .shell { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+    .topbar { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--ink); }
+    .brand { font-size: 14px; font-weight: 700; text-decoration: none; }
+    .brand span { color: var(--red); }
+    nav { display: flex; gap: 24px; font-size: 13px; color: var(--muted); }
+    nav a { text-decoration: none; }
+    nav a:hover { color: var(--red); }
+    .hero { display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 70px; padding: 64px 0 60px; }
+    .eyebrow, .section-kicker { margin: 0 0 16px; color: var(--red); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    h1, .section-head h2, .project h3 { font-family: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif; }
+    h1 { max-width: 650px; margin: 0; font-size: 54px; line-height: 1.22; font-weight: 600; }
+    .hero-copy { max-width: 540px; margin: 22px 0 0; color: var(--muted); font-size: 16px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 26px; color: var(--muted); font-size: 12px; }
+    .hero-meta span::before { content: "/"; margin-right: 7px; color: var(--red); font-weight: 700; }
+    .hero-visual { position: relative; min-width: 0; }
+    .hero-visual img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--ink); padding: 5px; background: var(--white); }
+    .hero-caption { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; color: var(--muted); font-size: 11px; }
+    .hero-caption strong { color: var(--ink); font-weight: 650; }
+    .intro-strip { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--ink); }
+    .intro-strip > div { padding: 18px 22px 18px 0; }
+    .intro-strip > div + div { padding-left: 22px; border-left: 1px solid var(--line); }
+    .intro-strip b { display: block; font-family: "Songti SC", "STSong", Georgia, serif; font-size: 16px; }
+    .intro-strip span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    section { scroll-margin-top: 20px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; padding: 68px 0 24px; }
+    .section-head h2 { margin: 0; font-size: 32px; line-height: 1.25; font-weight: 600; }
+    .section-head p { max-width: 480px; margin: 0; color: var(--muted); font-size: 13px; }
+    .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 42px; }
+    .project { min-width: 0; position: relative; padding: 20px 0 22px 34px; border-top: 1px solid var(--line); background: transparent; border-radius: 0; }
+    .project::before { counter-increment: project; content: counter(project, decimal-leading-zero); position: absolute; top: 22px; left: 0; color: var(--red); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .project-grid { counter-reset: project; }
+    .project-top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+    .project h3 { margin: 0; font-size: 19px; line-height: 1.4; font-weight: 600; }
+    .project-type { flex: 0 1 auto; color: var(--blue); font-size: 10px; font-weight: 700; text-align: right; }
+    .project p { margin: 11px 0 0; color: var(--muted); font-size: 13px; }
+    .project .evidence { margin-top: 13px; padding-top: 10px; border-top: 1px dashed var(--line); color: #46423d; font-size: 11px; }
+    .project-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 11px; font-weight: 650; }
+    .project-links a { color: var(--blue); text-decoration-thickness: 1px; }
+    .project-links a:hover { color: var(--red); }
+    .status { display: inline-flex; align-items: baseline; gap: 7px; margin-top: 13px; color: var(--muted); font-size: 11px; }
+    .status::before { content: "—"; color: var(--blue); font-weight: 700; }
+    .status.ready::before { color: var(--red); }
+    .status.partial::before { color: var(--blue); }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; align-items: start; }
+    figure { min-width: 0; margin: 0; }
+    figure a { display: block; overflow: hidden; background: #e3ddd2; }
+    .gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: filter .2s ease; }
+    .gallery video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #191919; }
+    figure a:hover img { filter: saturate(.82); }
+    figcaption { padding-top: 8px; font-size: 12px; }
+    figcaption span { display: block; color: var(--muted); font-size: 11px; }
+    .workflow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-block: 1px solid var(--ink); }
+    .workflow article { padding: 18px 18px 18px 0; }
+    .workflow article + article { padding-left: 18px; border-left: 1px solid var(--line); }
+    .workflow b { display: block; font-family: "Songti SC", "STSong", Georgia, serif; font-size: 15px; }
+    .workflow p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .scope { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; padding: 28px 0 54px; }
+    .scope h3 { margin: 0 0 8px; color: var(--red); font-size: 13px; }
+    .scope p { margin: 0; color: var(--muted); font-size: 12px; }
+    footer { padding: 18px 0 30px; border-top: 1px solid var(--ink); color: var(--muted); font-size: 11px; }
+    .review-note { color: var(--red); }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 36px, 600px); }
+      .topbar { min-height: 60px; }
+      nav { gap: 14px; }
+      .hero { grid-template-columns: 1fr; gap: 26px; padding: 42px 0; }
+      h1 { font-size: 40px; }
+      .hero-copy { font-size: 15px; }
+      .intro-strip { grid-template-columns: 1fr; }
+      .intro-strip > div, .intro-strip > div + div { padding: 12px 0; border-left: 0; }
+      .intro-strip > div + div { border-top: 1px solid var(--line); }
+      .section-head { align-items: start; flex-direction: column; gap: 12px; padding-top: 48px; }
+      .section-head h2 { font-size: 27px; }
+      .project-grid { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+      .workflow { grid-template-columns: repeat(2, 1fr); }
+      .workflow article:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+      .workflow article:nth-child(4) { border-top: 1px solid var(--line); }
+      .scope { grid-template-columns: 1fr; gap: 20px; }
+    }
+    @media (max-width: 420px) { nav { gap: 10px; font-size: 12px; } .brand { font-size: 12px; } .project-top { align-items: start; flex-direction: column; gap: 2px; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top">Ruiying1228 <span>/ AI 作品集</span></a>
+      <nav aria-label="主导航">
+        <a href="#projects">项目</a>
+        <a href="#visuals">视觉成果</a>
+        <a href="#approach">方法</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow">AI WORKFLOWS · PROTOTYPES · CREATIVE TOOLS</p>
+          <h1 id="hero-title">把 AI 想法，做成可检查的成果。</h1>
+          <p class="hero-copy">围绕真实任务搭建轻量应用、可复用 Skill、浏览器自动化与生成式视觉流程。作品关注的不只是生成，更包括边界、确认点和交付验收。</p>
+          <div class="hero-meta"><span>Codex 驱动的独立实践</span><span>项目状态如实标注</span><span>2026 项目记录</span></div>
+        </div>
+        <div class="hero-visual">
+          <img src="assets/blog-automation-cover.jpg" alt="AI 自动化工作流主题博客封面，展示从需求到可检查成果的流程">
+          <div class="hero-caption"><strong>AI 工作流草稿封面</strong><span>1536 × 864 · 16:9</span></div>
+        </div>
+      </section>
+
+      <div class="intro-strip" aria-label="作品集方向">
+        <div><b>轻量产品原型</b><span>SwiftUI iOS 与无需部署的网页工具</span></div>
+        <div><b>可复用 AI Skill</b><span>把创作任务拆成步骤、检查点与交付物</span></div>
+        <div><b>人机协同自动化</b><span>浏览器读取、人工确认与安全停止条件</span></div>
+      </div>
+
+      <section id="projects" aria-labelledby="projects-title">
+        <div class="section-head">
+          <div><p class="section-kicker">Selected Work</p><h2 id="projects-title">项目与 Skill</h2></div>
+          <p>每项都按实际文件、Codex 项目记录或可见交付物整理。Skill 是可复用工作流，不等同于已上线的独立软件产品。</p>
+        </div>
+        <div class="project-grid">
+          <article class="project">
+            <div class="project-top"><h3>截图日程 iOS 原型</h3><span class="project-type">SwiftUI App</span></div>
+            <p>选择聊天、活动或票据截图，在设备上识别文字并解析为待确认的日程草稿。用户核对后保存在本机；写入系统日历是独立操作，需要单独授权与最终确认。</p>
+            <p class="evidence">技术：SwiftUI、Apple Vision、EventKit、本地草稿存储。工程含 Xcode 项目、识别与日历服务、测试图片及使用说明。</p>
+            <span class="status partial">原型代码已存在；本次未重新构建或真机验证</span>
+            <div class="project-links"><a href="../projects/screenshot-schedule/README.md">在线查看项目</a><a href="../downloads/screenshot-schedule-source.zip" download>下载源码 ZIP</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>每日工作计划</h3><span class="project-type">独立网页工具</span></div>
+            <p>一个可直接在浏览器打开的中文待办工具，支持添加事项、完成勾选和删除。数据保存在当前浏览器，无账号、数据库或额外安装依赖。</p>
+            <p class="evidence">历史记录中有该工具的交付描述；本次工作区和可访问项目目录里未找到对应源文件。</p>
+            <span class="status partial">源文件未核实，本次不提供下载</span>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>AI 电商商品视觉 Skill</h3><span class="project-type">Creative Workflow</span></div>
+            <p>从商品图与资料开始，先形成视觉方案，再按确认结果制作主图、卖点图、场景图和详情页素材，并检查规格与质量。</p>
+            <p class="evidence">工作流包含资料完整性检查、明确假设、方案确认与有限质量重试；本地 Skill 带有评测样例与商品图测试素材。</p>
+            <span class="status ready">可复用 Skill 与评测素材已存在</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/skills/ecommerce-image/SKILL.md">在线查看 Skill</a><a href="../downloads/ecommerce-image-skill.zip" download>下载完整 Skill</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>Product Ad Video</h3><span class="project-type">广告视频 Skill</span></div>
+            <p>将商品 brief 转成广告方案与分镜参考图，确认后生成视频片段、剪辑并交付 MP4，同时保留可编辑素材。</p>
+            <p class="evidence">本地流程脚本包含分段、图片生成、视频生成与拼接模块；车载摆件、商务袜案例的商品母版和分镜图已留存。</p>
+            <span class="status partial">案例图已核实；最终 MP4 状态未核实</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/skills/product-ad-video/SKILL.md">在线查看 Skill</a><a href="../downloads/product-ad-video-skill.zip" download>下载完整 Skill</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>3D-SYGG 商业广告 Skill</h3><span class="project-type">Video Workflow</span></div>
+            <p>根据行业、商品与目标时长制定广告创意，经方案和实际参考图两次确认后，组织分镜、镜头一致性检查和剪辑交付。</p>
+            <p class="evidence">流程覆盖短片与多段长广告；模型接入按用户配置运行。展示素材使用本地已留存的商品广告分镜案例。</p>
+            <span class="status partial">Skill 已安装配置；成片交付需逐个案例确认</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/skills/3d-sygg/SKILL.md">在线查看 Skill</a><a href="../downloads/3d-sygg-skill.zip" download>下载完整 Skill</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>Poster Art Director</h3><span class="project-type">海报创作 Skill</span></div>
+            <p>把 brief 整理为可执行的创意与视觉方案，待用户确认后再生成或编辑海报，并进行成图检查。</p>
+            <p class="evidence">为品牌宣传、商业广告与活动海报设计的方案优先工作流；将创意确认与生图步骤分开。</p>
+            <span class="status ready">Skill 已创建；本页未展示未经核实的成片</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/skills/poster-art-director/SKILL.md">在线查看 Skill</a><a href="../downloads/poster-art-director-skill.zip" download>下载完整 Skill</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>Vox Director</h3><span class="project-type">Collage Video Skill</span></div>
+            <p>面向旁白讲解、主题 B-roll 与广告短片，把纸拼贴风格的视觉规划、关键帧、配音、字幕、音乐和剪辑组织成可复用流程。</p>
+            <p class="evidence">支持主题、讲解视频与单张人物/商品素材等工作方式；定位为半调纸拼贴叙事，不冒充通用视频编辑器。</p>
+            <span class="status partial">Skill 与模板已存在；最终成片未在本轮核实</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/skills/vox-director/SKILL.md">在线查看 Skill</a><a href="../downloads/vox-director-skill.zip" download>下载完整 Skill</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>Emotion Talking Video</h3><span class="project-type">Remotion Skill</span></div>
+            <p>将用户已经录制的口播、脚本、图片、录屏和产品素材编排为讲解类自媒体视频，并保留可编辑项目。</p>
+            <p class="evidence">流程从素材读取与脚本分段开始，面向实录口播与素材编排；不把文生视频归入同一用途。</p>
+            <span class="status partial">Skill 已创建；具体视频交付未核实</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/skills/emotion-talking-video/SKILL.md">在线查看 Skill</a><a href="../downloads/emotion-talking-video-skill.zip" download>下载完整 Skill</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>登录页交互原型</h3><span class="project-type">HTML · CSS · JS</span></div>
+            <p>独立前端原型，演示邮箱/密码校验、密码显隐、错误提示与键盘可访问状态；没有连接真实认证服务，也不提交或保存输入内容。</p>
+            <p class="evidence">源码包含 HTML、CSS、JavaScript 与运行说明，可直接在浏览器打开。</p>
+            <span class="status ready">源码与交互行为已核实</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/tree/main/projects/login-prototype">在线查看代码</a><a href="../downloads/login-prototype-source.zip" download>下载源码 ZIP</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>AI 图像与提示词工具</h3><span class="project-type">Image Tools</span></div>
+            <p>包含 GPT Image 生成/编辑工作流，以及从参考图片分析视觉特征并反推生成提示词的 Skill。</p>
+            <p class="evidence">用途包括海报、商品图、文字视觉、局部编辑与参考图分析。作品页只收录经过选定的输出，不上传 API 配置或密钥。</p>
+            <span class="status ready">相关 Skill 已安装；部分生成图见下方作品区</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/skills/get-prompt-from-image/SKILL.md">在线查看提示词 Skill</a><a href="../downloads/get-prompt-from-image-skill.zip" download>下载提示词 Skill</a><a href="https://github.com/Ruiying1228/github/blob/main/skills/gpt-image/SKILL.md">在线查看图像 Skill</a><a href="../downloads/gpt-image-skill.zip" download>下载图像 Skill</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>AI 自动化博客文章草稿</h3><span class="project-type">Content Workflow</span></div>
+            <p>完成一篇面向普通用户的中文文章，主题是如何把重复任务拆成 AI 可执行、本人可检查的步骤，并生成 16:9 封面。</p>
+            <p class="evidence">本次发布包中只找到封面图；文章正文文件未找到，因此不把正文标为可下载交付物。</p>
+            <span class="status partial">封面已收录；文章正文未核实</span>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>参考图提示词反推</h3><span class="project-type">Image Analysis</span></div>
+            <p>分析图像主体、构图、光线、材质、镜头与视觉风格，整理成可复现的图像生成提示词。</p>
+            <p class="evidence">Skill 明确区分视觉逆向分析与 OCR/普通图片描述，适用于摄影、插画、产品、海报和标志等参考图。</p>
+            <span class="status ready">Skill 文件已核实</span>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>QQ 邮箱项目草稿整理 Skill</h3><span class="project-type">Browser Automation</span></div>
+            <p>汇总近期项目、按日期分组整理成果，生成邮件正文和附件，并把邮件保存到本人草稿箱。默认不发送。</p>
+            <p class="evidence">本地 Skill 含项目打包脚本、格式说明和自动化交接步骤；一次演示的草稿状态与图片附件已在工作区记录中核实。</p>
+            <span class="status ready">草稿演示已核实；邮件内容不对外展示</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/skills/qq-mail-project-drafts/SKILL.md">在线查看 Skill</a><a href="../downloads/qq-mail-project-drafts-skill.zip" download>下载完整 Skill</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>Playwright 浏览器自动化</h3><span class="project-type">Automation Setup</span></div>
+            <p>配置 Playwright CLI 与 Agent Skill，用于页面检查、信息读取和可审阅的网页流程自动化；手动登录、验证码与高影响操作保留给用户。</p>
+            <p class="evidence">已有 Node/npm、浏览器与 CLI 检查记录，示例站 snapshot 文件也留存在工作区。</p>
+            <span class="status ready">环境检查及示例页面读取已完成</span>
+            <div class="project-links"><a href="https://github.com/Ruiying1228/github/blob/main/projects/browser-automation/README.md">在线查看项目说明</a><a href="../downloads/browser-automation-notes.zip" download>下载项目说明</a></div>
+          </article>
+          <article class="project">
+            <div class="project-top"><h3>网页资讯研究与日报流程</h3><span class="project-type">Research Workflow</span></div>
+            <p>围绕公开网页开展主题搜索、来源交叉核对和简短中文摘要，并探索定时生成全球 AI 热点报告。</p>
+            <p class="evidence">Codex 历史含百度热点检索与每日公开资讯报告任务；报告自动化是否持续运行尚未核实，因此标为实验流程。</p>
+            <span class="status partial">历史任务已记录；定时运行状态未验证</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="experiments" aria-labelledby="experiments-title">
+        <div class="section-head">
+          <div><p class="section-kicker">Experiments & Foundations</p><h2 id="experiments-title">探索与基础实践</h2></div>
+          <p>保留在近两个月 Codex 索引中出现、但不适合包装成成熟产品的工作记录。</p>
+        </div>
+        <div class="project-grid">
+          <article class="project"><div class="project-top"><h3>Git 与 GitHub 入门流程</h3><span class="project-type">基础实践</span></div><p>完成仓库初始化、GitHub CLI 登录引导、说明文件创建与本地安全存档提交等操作练习。</p><span class="status partial">操作记录存在；不代表当前 GitHub 主页已部署</span></article>
+          <article class="project"><div class="project-top"><h3>浏览器信息检索实验</h3><span class="project-type">Research</span></div><p>包含公开热点检索与商品信息比较任务；只做信息整理，不下单、不联系卖家。个别任务的最终结果未在当前本地项目中找到。</p><span class="status partial">Codex 对话索引可见；完整报告未核实</span></article>
+          <article class="project"><div class="project-top"><h3>图像生成与 Skill 安装探索</h3><span class="project-type">Learning Lab</span></div><p>尝试生成动态人物/摩托车主题图像，并学习安装图像生成、Obsidian 与浏览器相关技能。</p><span class="status partial">作为学习记录；第三方安装工具不归为原创作品</span></article>
+          <article class="project"><div class="project-top"><h3>每日 AI 热点报告构想</h3><span class="project-type">Automation</span></div><p>设计按天读取公开全球 AI 热点、核实来源并整理简报的流程；不可访问或无法核实的信息应在报告中注明。</p><span class="status partial">历史请求存在；持续调度和自动投递未验证</span></article>
+        </div>
+      </section>
+
+      <section id="visuals" aria-labelledby="visuals-title">
+        <div class="section-head">
+          <div><p class="section-kicker">Selected Visuals</p><h2 id="visuals-title">生成式视觉成果</h2></div>
+          <p>本地保存的封面、商品母版、广告分镜和 Skill 样片。点图可查看原尺寸文件，项目卡片提供 Skill 在线阅读与源文件下载。</p>
+        </div>
+        <div class="gallery">
+          <figure><a href="assets/blog-automation-cover.jpg"><img src="assets/blog-automation-cover.jpg" alt="AI 自动化博客封面"></a><figcaption>AI 自动化博客封面<span>2026-12-09 · 16:9</span></figcaption></figure>
+          <figure><a href="assets/car-product-master.jpg"><img src="assets/car-product-master.jpg" alt="车载摆件广告项目商品视觉母版"></a><figcaption>车载摆件 · 产品母版<span>2026-12-06</span></figcaption></figure>
+          <figure><a href="assets/car-ad-storyboard.jpg"><img src="assets/car-ad-storyboard.jpg" alt="车载摆件商业广告分镜参考图"></a><figcaption>车载摆件 · 广告分镜<span>2026-12-06</span></figcaption></figure>
+          <figure><a href="assets/socks-product-master.jpg"><img src="assets/socks-product-master.jpg" alt="商务袜广告项目商品视觉母版"></a><figcaption>商务袜 · 产品母版<span>2026-11-10</span></figcaption></figure>
+          <figure><a href="assets/socks-ad-storyboard.jpg"><img src="assets/socks-ad-storyboard.jpg" alt="商务袜广告确认版分镜图"></a><figcaption>商务袜 · 确认版分镜<span>2026-11-10</span></figcaption></figure>
+        </div>
+        <div class="section-head">
+          <div><p class="section-kicker">Video Samples</p><h2>纸拼贴叙事样片</h2></div>
+          <p>来自 Vox Director Skill 随附的四个示例成片；可在线播放，也可从 Skill 源码包中下载。</p>
+        </div>
+        <div class="gallery">
+          <figure><video controls preload="metadata" poster="../skills/vox-director/assets/thumbs/tang.jpg"><source src="../skills/vox-director/assets/showcase-tang.mp4" type="video/mp4">浏览器不支持 MP4 视频。</video><figcaption>中国文明演进 · 叙事样片<span>Vox Director</span></figcaption></figure>
+          <figure><video controls preload="metadata" poster="../skills/vox-director/assets/thumbs/silicon-valley.jpg"><source src="../skills/vox-director/assets/showcase-silicon-valley.mp4" type="video/mp4">浏览器不支持 MP4 视频。</video><figcaption>硅谷发展史 · 叙事样片<span>Vox Director</span></figcaption></figure>
+          <figure><video controls preload="metadata" poster="../skills/vox-director/assets/thumbs/money.jpg"><source src="../skills/vox-director/assets/showcase-money.mp4" type="video/mp4">浏览器不支持 MP4 视频。</video><figcaption>货币发展史 · 叙事样片<span>Vox Director</span></figcaption></figure>
+          <figure><video controls preload="metadata" poster="../skills/vox-director/assets/thumbs/football.jpg"><source src="../skills/vox-director/assets/showcase-football.mp4" type="video/mp4">浏览器不支持 MP4 视频。</video><figcaption>足球发展史 · 叙事样片<span>Vox Director</span></figcaption></figure>
+        </div>
+      </section>
+
+      <section id="approach" aria-labelledby="approach-title">
+        <div class="section-head">
+          <div><p class="section-kicker">How I Work</p><h2 id="approach-title">从目标到交付，过程可检查</h2></div>
+          <p>AI 自动化不代表跳过判断。我把需要用户决策的步骤留在流程里，让产物、状态和失败原因都能被复核。</p>
+        </div>
+        <div class="workflow">
+          <article><b>01 · 定义范围</b><p>拆成输入、预期产物、约束与停止条件。</p></article>
+          <article><b>02 · 设计流程</b><p>组合本地代码、Skill、生成模型与浏览器工具。</p></article>
+          <article><b>03 · 保留确认点</b><p>登录、发布、发送或写入外部数据由用户决定。</p></article>
+          <article><b>04 · 核实结果</b><p>记录交付物、测试情况、未完成部分与失败原因。</p></article>
+        </div>
+        <div class="scope">
+          <div><h3>关于本页内容</h3><p>依据 2026-10-12 至 2026-12-13 可访问的 Codex 项目索引、已存在的本地工程/Skill 文件与交付素材整理。重复对话已合并；项目状态按现有证据描述，不等于所有功能均已上线或通过完整测试。</p></div>
+          <div><h3>公开范围</h3><p>经本人确认公开。页面不含邮箱正文、登录凭据、API 密钥、个人日历/账单等数据；仅发布作品集所需的 Skill 源码、项目示例与成果素材。</p></div>
+        </div>
+      </section>
+    </main>
+    <footer>Ruiying1228 · AI 作品集 · <span class="review-note">已确认公开 · GitHub Pages 发布中</span> · 内容审核日期：2026-12-13</footer>
+  </div>
+</body>
+</html>
