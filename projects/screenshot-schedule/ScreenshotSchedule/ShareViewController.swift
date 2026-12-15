@@ -93,6 +93,8 @@ private struct ShareDraftView: View {
     @State private var showError = false
     @State private var message = ""
     @State private var busy = false
+    @State private var endTimePickerPresented = false
+    @State private var endTimeCandidate = Date()
 
     init(image: UIImage?, result: RecognitionResult?, errorMessage: String?, finish: @escaping () -> Void, cancel: @escaping () -> Void) {
         self.image = image
@@ -100,13 +102,12 @@ private struct ShareDraftView: View {
         self.errorMessage = errorMessage
         self.finish = finish
         self.cancel = cancel
-        _draft = State(initialValue: result?.draft ?? Draft(title: "", start: Date(), end: Date().addingTimeInterval(3600), location: "", notes: "", startConfirmed: false, endConfirmed: false))
+        _draft = State(initialValue: result?.draft ?? Draft(title: "", start: Date(), end: nil, location: "", notes: "", startConfirmed: false, endConfirmed: false))
     }
 
-    private var valid: Bool {
-        !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && draft.startConfirmed != false && draft.endConfirmed != false && draft.end > draft.start
-    }
+    private var confirmedEnd: Date? { DraftValidation.confirmedEnd(for: draft) }
+    private var validationIssue: DraftValidationIssue? { DraftValidation.issue(for: draft) }
+    private var valid: Bool { validationIssue == nil }
 
     var body: some View {
         NavigationStack {
@@ -118,34 +119,54 @@ private struct ShareDraftView: View {
                 }
                 Section {
                     Label("请核对分享的截图", systemImage: "checklist").foregroundStyle(.teal)
-                    ForEach(result?.warnings ?? [], id: \.self) { Text($0).font(.footnote).foregroundStyle(.secondary) }
+                    if let warnings = result?.warnings, !warnings.isEmpty {
+                        DisclosureGroup("需要检查的识别提示（\(warnings.count)）") {
+                            ForEach(warnings, id: \.self) { Text($0).font(.footnote).foregroundStyle(.secondary) }
+                        }
+                    }
                     if let errorMessage { Text(errorMessage).font(.footnote).foregroundStyle(.red) }
                 }
-                Section("日程信息") {
-                    TextField("标题", text: $draft.title)
-                    DatePicker("开始", selection: $draft.start)
-                        .onChange(of: draft.start) { _, _ in draft.startConfirmed = true }
-                    if draft.startConfirmed == false {
-                        Button("确认开始日期和时间") { draft.startConfirmed = true }
+                if result != nil {
+                    Section("日程信息") {
+                        TextField("标题", text: $draft.title)
+                        DatePicker("开始", selection: $draft.start)
+                            .onChange(of: draft.start) { _, _ in draft.startConfirmed = true }
+                        if draft.startConfirmed == false {
+                            Button("确认开始日期和时间") { draft.startConfirmed = true }
+                        }
+                        if confirmedEnd == nil {
+                            Button("添加结束日期和时间（可选）") { presentEndTimePicker() }
+                            Text("未设置结束时间。可以只保存开始时间。")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        } else if let end = confirmedEnd {
+                            DatePicker("结束", selection: Binding(get: { end }, set: { draft.end = $0 }), displayedComponents: [.date, .hourAndMinute])
+                            Button("移除结束时间") { draft.end = nil; draft.endConfirmed = false }
+                        }
+                        if let end = confirmedEnd, end <= draft.start { Text("结束时间需要晚于开始时间。").font(.footnote).foregroundStyle(.red) }
+                        Label("提醒：活动开始前 1 小时", systemImage: "bell")
+                            .font(.footnote).foregroundStyle(.secondary)
+                        TextField("地点（可选）", text: $draft.location)
+                        TextField("备注（可选）", text: $draft.notes, axis: .vertical).lineLimit(2...5)
                     }
-                    DatePicker("结束", selection: $draft.end)
-                        .onChange(of: draft.end) { _, _ in draft.endConfirmed = true }
-                    if draft.endConfirmed == false {
-                        Button("确认结束日期和时间") { draft.endConfirmed = true }
+                    Section {
+                        Button("保存草稿到记录") {
+                            SharedDraftRepository.save(draft)
+                            finish()
+                        }.disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    } footer: { Text("保存草稿不会请求日历权限。你可以稍后在主 App 的记录中继续处理。") }
+
+                    if let text = result?.text {
+                        Section {
+                            DisclosureGroup("查看截图识别原文") {
+                                Text(text).font(.footnote).textSelection(.enabled)
+                            }
+                        }
                     }
-                    if draft.end <= draft.start { Text("结束时间需要晚于开始时间。").font(.footnote).foregroundStyle(.red) }
-                    TextField("地点（可选）", text: $draft.location)
-                    TextField("备注（可选）", text: $draft.notes, axis: .vertical).lineLimit(2...5)
+                } else {
+                    Section {
+                        Button("关闭", action: finish)
+                    }
                 }
-                if let text = result?.text {
-                    Section("截图识别原文") { Text(text).font(.footnote).textSelection(.enabled) }
-                }
-                Section {
-                    Button("保存草稿到记录") {
-                        SharedDraftRepository.save(draft)
-                        finish()
-                    }.disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                } footer: { Text("保存草稿不会请求日历权限。你可以稍后在主 App 的记录中继续处理。") }
             }
             .navigationTitle("确认日程")
             .navigationBarTitleDisplayMode(.inline)
@@ -153,6 +174,7 @@ private struct ShareDraftView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("取消", action: cancel) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
+                if result != nil {
                 VStack(spacing: 8) {
                     if !valid {
                         Text(validationMessage).font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
@@ -173,8 +195,10 @@ private struct ShareDraftView: View {
                 }
                 .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
                 .background(.bar)
+                }
             }
             .sheet(isPresented: $showCalendars) { calendarSheet }
+            .sheet(isPresented: $endTimePickerPresented) { endTimePicker }
             .confirmationDialog("确认添加到系统日历？", isPresented: $showFinalConfirmation, titleVisibility: .visible) {
                 Button("确认添加") { Task { await writeToCalendar() } }
                 Button("取消", role: .cancel) {}
@@ -189,10 +213,14 @@ private struct ShareDraftView: View {
     }
 
     private var validationMessage: String {
-        if draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "请填写日程标题。" }
-        if draft.startConfirmed == false { return "请确认开始日期和时间。" }
-        if draft.endConfirmed == false { return "请确认结束日期和时间。" }
-        return "结束时间必须晚于开始时间。"
+        switch validationIssue {
+        case .missingTitle: return "请填写日程标题。"
+        case .unconfirmedStart: return "请确认开始日期和时间。"
+        case .invalidStart: return "开始日期和时间无效，请重新选择。"
+        case .endNotAfterStart: return "结束时间必须晚于开始时间。"
+        case .alreadyAdded: return "这条日程已经添加到系统日历。"
+        case nil: return "请检查日程信息。"
+        }
     }
 
     private var calendarSheet: some View {
@@ -220,14 +248,51 @@ private struct ShareDraftView: View {
         }
     }
 
+    private var endTimePicker: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker("结束日期和时间", selection: $endTimeCandidate, displayedComponents: [.date, .hourAndMinute])
+                    if endTimeCandidate <= draft.start {
+                        Text("结束时间必须晚于开始时间（\(draft.start.formatted(date: .abbreviated, time: .shortened))）。")
+                            .font(.footnote).foregroundStyle(.red)
+                    }
+                } footer: {
+                    Text("结束时间为可选项。请选择实际结束时间；不设置时可直接保存，不会自动猜测时长。")
+                }
+            }
+            .navigationTitle("确认结束时间")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { endTimePickerPresented = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("确认") {
+                        draft.end = endTimeCandidate
+                        draft.endConfirmed = true
+                        endTimePickerPresented = false
+                    }
+                    .disabled(endTimeCandidate <= draft.start)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func presentEndTimePicker() {
+        endTimeCandidate = confirmedEnd ?? draft.start
+        endTimePickerPresented = true
+    }
+
     private var finalMessage: String {
         let calendarName = calendars.first(where: { $0.calendarIdentifier == selectedCalendarID })?.title ?? "所选日历"
-        return "标题：\(draft.title)\n开始：\(draft.start.formatted(date: .long, time: .shortened))\n结束：\(draft.end.formatted(date: .long, time: .shortened))\n地点：\(draft.location.isEmpty ? "未填写" : draft.location)\n备注：\(draft.notes.isEmpty ? "无" : draft.notes)\n日历：\(calendarName)"
+        return "标题：\(draft.title)\n开始：\(draft.start.formatted(date: .long, time: .shortened))\n结束：\(confirmedEnd?.formatted(date: .long, time: .shortened) ?? "未设置")\n地点：\(draft.location.isEmpty ? "未填写" : draft.location)\n备注：\(draft.notes.isEmpty ? "无" : draft.notes)\n提醒：开始前 1 小时（若系统通知设置允许）\n日历：\(calendarName)"
     }
 
     @MainActor
     private func prepareCalendarWrite() async {
-        guard valid else { return }
+        guard !busy, valid else { return }
         SharedDraftRepository.save(draft)
         busy = true
         defer { busy = false }
@@ -245,18 +310,33 @@ private struct ShareDraftView: View {
 
     @MainActor
     private func writeToCalendar() async {
-        guard let calendar = calendars.first(where: { $0.calendarIdentifier == selectedCalendarID }), valid else { return }
+        guard !busy,
+              let calendar = calendars.first(where: { $0.calendarIdentifier == selectedCalendarID }),
+              valid else { return }
+        busy = true
+        defer { busy = false }
         do {
-            let id = try service.save(draft, to: calendar)
-            draft.calendarEventIdentifier = id
+            let receipt = try service.save(draft, to: calendar)
+            draft.calendarEventIdentifier = receipt.eventIdentifier
             draft.calendarName = calendar.title
             SharedDraftRepository.save(draft)
-            message = "已添加到“\(calendar.title)”。这条草稿已保存到主 App 记录。"
+            message = calendarWriteMessage(receipt, calendarName: calendar.title)
+            message += "这条草稿已保存到主 App 记录。"
             showResult = true
         } catch {
             SharedDraftRepository.save(draft)
             message = CalendarEventService.issueMessage(for: error)
             showError = true
         }
+    }
+
+    private func calendarWriteMessage(_ receipt: CalendarWriteReceipt, calendarName: String) -> String {
+        var result = "已添加到“\(calendarName)”。"
+        if receipt.endDateVerified == false { result += "系统日历未保留预期结束时间，请打开事件检查。" }
+        if receipt.oneHourAlarmVerified == false { result += "系统日历未保留提前一小时提醒，请在事件详情中检查或补设提醒。" }
+        if receipt.endDateVerified == nil || receipt.oneHourAlarmVerified == nil {
+            result += "系统事件已写入，但无法立即读取完整事件详情；请在系统日历中核对结束时间和提醒。"
+        }
+        return result
     }
 }

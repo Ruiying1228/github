@@ -59,6 +59,7 @@ struct HomeView: View {
     @State private var result: RecognitionResult?
     @State private var recognizing = false
     @State private var errorMessage: String?
+    @State private var isBrowserPresented = false
 
     var body: some View {
         ScrollView {
@@ -68,15 +69,32 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("截图，变成\n下一件日程。")
                         .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    Text("选一张截图，在设备上识别文字并生成待确认的日程草稿。")
+                    Text("在 App 内打开聊天或活动网页，截取当前页面并生成待确认的日程草稿。")
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack {
-                        Label("添加一张截图", systemImage: "photo.on.rectangle.angled").font(.headline)
-                        Spacer()
-                        Text("01 / 03").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Button { isBrowserPresented = true } label: {
+                    HStack(spacing: 16) {
+                        Image(systemName: "camera.viewfinder")
+                            .font(.system(size: 28, weight: .medium))
+                            .frame(width: 54, height: 54)
+                            .background(.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 15))
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("打开页面并截图").font(.headline)
+                            Text("在 App 内浏览，截取当前页面识别日程").font(.footnote).opacity(0.9)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "arrow.right").font(.headline)
                     }
+                    .foregroundStyle(.white)
+                    .padding(18)
+                    .frame(maxWidth: .infinity, minHeight: 92)
+                    .background(Palette.teal, in: RoundedRectangle(cornerRadius: 20))
+                }
+                .buttonStyle(.plain)
+                .disabled(recognizing)
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Label("备用：识别已有截图", systemImage: "photo.on.rectangle.angled").font(.headline)
                     if let selectedImage {
                         Image(uiImage: selectedImage).resizable().scaledToFit()
                             .frame(maxWidth: .infinity, maxHeight: 250)
@@ -89,31 +107,42 @@ struct HomeView: View {
                             .background(Palette.pale, in: RoundedRectangle(cornerRadius: 16))
                     }
                     PhotosPicker(selection: $selectedItem, matching: .images) {
-                        Label(selectedImage == nil ? "选择截图" : "更换截图", systemImage: "plus")
-                            .font(.headline).frame(maxWidth: .infinity).frame(minHeight: 50)
+                        Label(selectedImage == nil ? "从照片中选择（备用）" : "更换图片", systemImage: "photo")
+                            .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).frame(minHeight: 44)
                     }.buttonStyle(.bordered).disabled(loading || recognizing)
                     if loading { ProgressView("正在加载图片") }
                     if let errorMessage { Text(errorMessage).font(.footnote).foregroundStyle(.red) }
                 }.padding(20).background(.background, in: RoundedRectangle(cornerRadius: 24))
-                Button { Task { await recognizeImage() } } label: {
-                    HStack { Text(recognizing ? "正在识别…" : "识别截图并生成草稿"); Spacer(); Image(systemName: "arrow.right") }
-                        .font(.headline).foregroundStyle(.white).padding(.horizontal, 20).frame(minHeight: 56)
-                        .background(Palette.teal, in: RoundedRectangle(cornerRadius: 16))
-                }.disabled(selectedImage == nil || loading || recognizing).opacity(selectedImage == nil || loading || recognizing ? 0.45 : 1)
-                Label("文字在设备上识别。请核对结果；保存后仅保存在本 App。", systemImage: "info.circle")
+                if selectedImage != nil {
+                    Button { Task { await recognizeImage() } } label: {
+                        HStack { Text(recognizing ? "正在识别…" : "识别这张图片"); Spacer(); Image(systemName: "arrow.right") }
+                            .font(.headline).foregroundStyle(.white).padding(.horizontal, 20).frame(minHeight: 52)
+                            .background(Palette.teal, in: RoundedRectangle(cornerRadius: 16))
+                    }.disabled(loading || recognizing).opacity(loading || recognizing ? 0.45 : 1)
+                }
+                Label("截图仅截取本 App 内打开的网页内容，不会读取其他 App 的屏幕。文字由 Apple Vision 在设备上识别。", systemImage: "info.circle")
                     .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }.padding(24)
         }.background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("截图日程").navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: Binding(get: { result != nil }, set: { if !$0 { result = nil } })) { if let result { DraftEditor(draft: result.draft, recognizedText: result.text, warnings: result.warnings) } }
             .onChange(of: selectedItem) { _, item in Task { await loadImage(item) } }
+            .fullScreenCover(isPresented: $isBrowserPresented) {
+                InAppScreenshotBrowser { image in
+                    isBrowserPresented = false
+                    Task { await recognizeImage(image) }
+                }
+            }
     }
     @MainActor private func recognizeImage() async {
         guard let selectedImage else { return }
+        await recognizeImage(selectedImage)
+    }
+    @MainActor private func recognizeImage(_ image: UIImage) async {
         recognizing = true; errorMessage = nil
         defer { recognizing = false }
         do {
-            let text = try await ScreenshotRecognition.recognize(selectedImage)
+            let text = try await ScreenshotRecognition.recognize(image)
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 errorMessage = "没有识别到文字，请选择清晰的截图。"; return
             }
@@ -148,9 +177,16 @@ struct DraftEditor: View {
     @State private var calendarResultPresented = false
     @State private var calendarErrorPresented = false
     @State private var calendarErrorMessage = ""
+    @State private var calendarResultMessage = ""
     @State private var isPreparingCalendar = false
     @State private var isSavingCalendar = false
-    private var isValid: Bool { !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && draft.startConfirmed != false && draft.endConfirmed != false && draft.end > draft.start }
+    @State private var startTimePickerPresented = false
+    @State private var startTimeCandidate = Date()
+    @State private var endTimePickerPresented = false
+    @State private var endTimeCandidate = Date()
+    private var confirmedEnd: Date? { DraftValidation.confirmedEnd(for: draft) }
+    private var validationIssue: DraftValidationIssue? { DraftValidation.issue(for: draft) }
+    private var isValid: Bool { validationIssue == nil }
     var body: some View {
         Form {
             Section {
@@ -159,7 +195,7 @@ struct DraftEditor: View {
                      ? "识别可能有误，请核对后保存。保存到记录与添加到系统日历是两个独立操作。"
                      : "这条日程已添加到系统日历。").font(.footnote).foregroundStyle(.secondary)
                 ForEach(warnings.filter { warning in
-                    !(warning.contains("结束时间") && draft.endConfirmed != false)
+                    !(warning.contains("结束时间") && confirmedEnd != nil)
                 }, id: \.self) { warning in
                     Text(warning).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -167,17 +203,24 @@ struct DraftEditor: View {
             Section("日程信息") {
                 TextField("标题", text: $draft.title).disabled(draft.calendarEventIdentifier != nil)
                 if draft.startConfirmed == false {
-                    Button("设置开始日期和时间") { draft.startConfirmed = true }
+                    Button("设置开始日期和时间") { presentStartTimePicker() }
                         .disabled(draft.calendarEventIdentifier != nil)
                 } else { DatePicker("开始", selection: $draft.start).disabled(draft.calendarEventIdentifier != nil) }
-                if draft.endConfirmed == false {
-                    Button("设置结束日期和时间") {
-                        draft.end = draft.start.addingTimeInterval(3600)
-                        draft.endConfirmed = true
-                    }
+                if confirmedEnd == nil {
+                    Button("添加结束日期和时间（可选）") { presentEndTimePicker() }
                         .disabled(draft.calendarEventIdentifier != nil)
-                } else { DatePicker("结束", selection: $draft.end).disabled(draft.calendarEventIdentifier != nil) }
-                if draft.end <= draft.start { Text("结束时间需要晚于开始时间。").font(.footnote).foregroundStyle(.red) }
+                    Text("未设置结束时间。可以只保存开始时间。")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } else if let end = confirmedEnd {
+                    DatePicker("结束", selection: Binding(get: { end }, set: { draft.end = $0 }), displayedComponents: [.date, .hourAndMinute])
+                        .disabled(draft.calendarEventIdentifier != nil)
+                    Button("移除结束时间") {
+                        draft.end = nil
+                        draft.endConfirmed = false
+                    }
+                    .disabled(draft.calendarEventIdentifier != nil)
+                }
+                if let end = confirmedEnd, end <= draft.start { Text("结束时间需要晚于开始时间。").font(.footnote).foregroundStyle(.red) }
                 TextField("地点（可选）", text: $draft.location).disabled(draft.calendarEventIdentifier != nil)
                 TextField("备注（可选）", text: $draft.notes, axis: .vertical).lineLimit(3...6).disabled(draft.calendarEventIdentifier != nil)
             }
@@ -204,6 +247,12 @@ struct DraftEditor: View {
             .sheet(isPresented: $calendarPickerPresented) {
                 calendarPicker
             }
+            .sheet(isPresented: $endTimePickerPresented) {
+                endTimePicker
+            }
+            .sheet(isPresented: $startTimePickerPresented) {
+                startTimePicker
+            }
             .confirmationDialog("确认添加到系统日历？", isPresented: $finalConfirmationPresented, titleVisibility: .visible) {
                 Button("确认添加") { Task { await saveToSystemCalendar() } }
                 Button("取消", role: .cancel) {}
@@ -211,7 +260,7 @@ struct DraftEditor: View {
             .alert("日历写入结果", isPresented: $calendarResultPresented) {
                 Button("在日历中查看") { openSystemCalendar() }
                 Button("完成", role: .cancel) {}
-            } message: { Text("已添加到“\(draft.calendarName ?? "所选日历")”。") }
+            } message: { Text(calendarResultMessage) }
             .alert("无法添加到系统日历", isPresented: $calendarErrorPresented) {
                 if calendarErrorMessage.contains("系统设置") || calendarErrorMessage.contains("隐私与安全性") {
                     Button("打开设置") { openAppSettings() }
@@ -226,6 +275,17 @@ struct DraftEditor: View {
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                            if draft.startConfirmed == false {
+                                Button {
+                                    presentStartTimePicker()
+                                } label: {
+                                    Label("设置开始时间", systemImage: "calendar")
+                                        .font(.subheadline.weight(.semibold))
+                                        .frame(maxWidth: .infinity, minHeight: 42)
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(Palette.teal)
+                            }
                         }
                         Button {
                             Task { await prepareCalendarSelection() }
@@ -289,6 +349,75 @@ struct DraftEditor: View {
         .presentationDetents([.medium, .large])
     }
 
+    private var endTimePicker: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker("结束日期和时间", selection: $endTimeCandidate, displayedComponents: [.date, .hourAndMinute])
+                    if endTimeCandidate <= draft.start {
+                        Text("结束时间必须晚于开始时间（\(draft.start.formatted(date: .abbreviated, time: .shortened))）。")
+                            .font(.footnote).foregroundStyle(.red)
+                    }
+                } footer: {
+                    Text("结束时间为可选项。请选择实际结束时间；不设置时可直接保存，不会自动猜测时长。")
+                }
+            }
+            .navigationTitle("确认结束时间")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { endTimePickerPresented = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("确认") {
+                        draft.end = endTimeCandidate
+                        draft.endConfirmed = true
+                        endTimePickerPresented = false
+                    }
+                    .disabled(endTimeCandidate <= draft.start)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private var startTimePicker: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker("开始日期和时间", selection: $startTimeCandidate, displayedComponents: [.date, .hourAndMinute])
+                } footer: {
+                    Text("截图中没有识别到明确开始时间。请选择实际开始日期和时间后确认。")
+                }
+            }
+            .navigationTitle("确认开始时间")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { startTimePickerPresented = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("确认") {
+                        draft.start = startTimeCandidate
+                        draft.startConfirmed = true
+                        startTimePickerPresented = false
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func presentStartTimePicker() {
+        startTimeCandidate = draft.start
+        startTimePickerPresented = true
+    }
+
+    private func presentEndTimePicker() {
+        endTimeCandidate = confirmedEnd ?? draft.start
+        endTimePickerPresented = true
+    }
+
     private var finalConfirmationMessage: String {
         let calendarName = calendars.first(where: { $0.calendarIdentifier == selectedCalendarIdentifier })?.title ?? "所选日历"
         let location = draft.location.isEmpty ? "未填写" : draft.location
@@ -296,7 +425,8 @@ struct DraftEditor: View {
         return """
         标题：\(draft.title)
         开始：\(draft.start.formatted(date: .long, time: .shortened))
-        结束：\(draft.end.formatted(date: .long, time: .shortened))
+        结束：\(confirmedEnd?.formatted(date: .long, time: .shortened) ?? "未设置")
+        提醒：开始前 1 小时（若系统通知设置允许）
         地点：\(location)
         备注：\(notes)
         日历：\(calendarName)
@@ -304,10 +434,14 @@ struct DraftEditor: View {
     }
 
     private var calendarValidationMessage: String {
-        if draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "请填写日程标题。" }
-        if draft.startConfirmed == false { return "请确认开始日期和时间。" }
-        if draft.endConfirmed == false { return "请确认结束日期和时间。" }
-        return "结束时间必须晚于开始时间。"
+        switch validationIssue {
+        case .missingTitle: return "请填写日程标题。"
+        case .unconfirmedStart: return "请确认开始日期和时间。"
+        case .invalidStart: return "开始日期和时间无效，请重新选择。"
+        case .endNotAfterStart: return "结束时间必须晚于开始时间。"
+        case .alreadyAdded: return "这条日程已经添加到系统日历。"
+        case nil: return "请检查日程信息。"
+        }
     }
 
     @MainActor
@@ -345,15 +479,26 @@ struct DraftEditor: View {
         isSavingCalendar = true
         defer { isSavingCalendar = false }
         do {
-            let identifier = try calendarService.save(draft, to: calendar)
-            draft.calendarEventIdentifier = identifier
+            let receipt = try calendarService.save(draft, to: calendar)
+            draft.calendarEventIdentifier = receipt.eventIdentifier
             draft.calendarName = calendar.title
             store.save(draft)
+            calendarResultMessage = calendarWriteMessage(receipt, calendarName: calendar.title)
             calendarResultPresented = true
         } catch {
             calendarErrorMessage = CalendarEventService.issueMessage(for: error)
             calendarErrorPresented = true
         }
+    }
+
+    private func calendarWriteMessage(_ receipt: CalendarWriteReceipt, calendarName: String) -> String {
+        var message = "已添加到“\(calendarName)”。"
+        if receipt.endDateVerified == false { message += "系统日历未保留预期结束时间，请打开事件检查。" }
+        if receipt.oneHourAlarmVerified == false { message += "系统日历未保留提前一小时提醒，请在事件详情中检查或补设提醒。" }
+        if receipt.endDateVerified == nil || receipt.oneHourAlarmVerified == nil {
+            message += "系统事件已写入，但无法立即读取完整事件详情；请在系统日历中核对结束时间和提醒。"
+        }
+        return message
     }
 
     private func openSystemCalendar() {
@@ -389,6 +534,8 @@ struct RecordsView: View {
                                             .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.pale, in: Capsule())
                                     }
                                     Text(draft.start, format: .dateTime.year().month().day().hour().minute()).font(.subheadline).foregroundStyle(.secondary)
+                                    Text("结束：\(draft.endConfirmed == false ? "未设置" : (draft.end?.formatted(date: .abbreviated, time: .shortened) ?? "未设置"))")
+                                        .font(.footnote).foregroundStyle(.secondary)
                                     if !draft.location.isEmpty { Label(draft.location, systemImage: "mappin").font(.footnote).foregroundStyle(.secondary) }
                                     if let calendarName = draft.calendarName {
                                         Label("已添加到\(calendarName)", systemImage: "calendar.badge.checkmark")

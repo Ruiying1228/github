@@ -61,6 +61,12 @@
     .project-type { flex: 0 1 auto; color: var(--blue); font-size: 10px; font-weight: 700; text-align: right; }
     .project p { margin: 11px 0 0; color: var(--muted); font-size: 13px; }
     .project .evidence { margin-top: 13px; padding-top: 10px; border-top: 1px dashed var(--line); color: #46423d; font-size: 11px; }
+    .project-details { margin-top: 13px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 11px; }
+    .project-details summary { color: var(--blue); cursor: pointer; font-weight: 700; }
+    .project-details ol, .project-details ul { margin: 9px 0 0; padding-left: 19px; color: var(--muted); }
+    .project-details li + li { margin-top: 5px; }
+    .project-details h4 { margin: 12px 0 0; color: var(--ink); font-size: 11px; }
+    .project-details p { margin-top: 5px; font-size: 11px; }
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 11px; font-weight: 650; }
     .project-links a { color: var(--blue); text-decoration-thickness: 1px; }
     .project-links a:hover { color: var(--red); }
@@ -147,10 +153,29 @@
         </div>
         <div class="project-grid">
           <article class="project">
-            <div class="project-top"><h3>截图日程 iOS 原型</h3><span class="project-type">SwiftUI App</span></div>
-            <p>选择聊天、活动或票据截图，在设备上识别文字并解析为待确认的日程草稿。用户核对后保存在本机；写入系统日历是独立操作，需要单独授权与最终确认。</p>
-            <p class="evidence">技术：SwiftUI、Apple Vision、EventKit、本地草稿存储。工程含 Xcode 项目、识别与日历服务、测试图片及使用说明。</p>
-            <span class="status partial">原型代码已存在；本次未重新构建或真机验证</span>
+            <div class="project-top"><h3>记忆土豆｜截图日程 iOS App</h3><span class="project-type">SwiftUI · iOS 17+</span></div>
+            <p>在 App 内置浏览器打开网页，主动截取当前页面；Apple Vision 在设备本地识别文字并生成可编辑的日程草稿。核对后可保存为本机记录，或经用户授权、选择日历并最终确认后写入系统日历。照片选图和 iOS 分享扩展保留为备用入口。</p>
+            <p class="evidence">六阶段完成：SwiftUI 原型、本地 OCR 与中文解析、EventKit 写入、截图分享扩展、可选结束时间与提醒、整体验收和测试；随后将主入口调整为 App 内网页截图。截图范围限于 App 自己打开的网页，不能读取微信等其他 App 的原生界面。</p>
+            <span class="status partial">自动化校验与构建通过；一个日历写入案例有截图佐证，部分系统边界仍待验证</span>
+            <details class="project-details">
+              <summary>查看六阶段过程与测试结果</summary>
+              <ol>
+                <li>搭建 SwiftUI 开始页、日程确认页和本地记录流程。</li>
+                <li>接入 Apple Vision 本地 OCR 与中文日程信息解析；不确定的字段要求人工核对。</li>
+                <li>接入 EventKit：用户主动授权、选择目标日历、最终确认后再写入。</li>
+                <li>开发 iOS 截图分享扩展和本机草稿同步；明确普通 App 无法借系统截图通知读取其他 App 屏幕。</li>
+                <li>支持可选结束时间，加入提前一小时的相对提醒、统一校验与旧记录兼容。</li>
+                <li>完成逻辑自动化测试、模拟器与 iOS arm64 构建；主入口进一步改为 App 内网页截图后直接识别。</li>
+              </ol>
+              <h4>已核验</h4>
+              <ul>
+                <li>自动化测试覆盖中文标题/日期/时间解析、必填项与时间顺序、可选结束时间、已添加防重和旧版草稿解码，结果通过。</li>
+                <li>开发记录确认 iPhone 17 模拟器构建、iOS arm64 构建以及模拟器安装启动成功。App 内网页截图功能已实现并通过模拟器构建；最终 UI 全流程尚无独立验收记录。</li>
+                <li>用户演示截图显示一个案例经用户核对、选择“个人”日历并确认后，系统提示添加成功，且日历界面可见该事件。该案例不代表识别准确率或全部路径通过。</li>
+              </ul>
+              <h4>仍需实测</h4>
+              <p>日历通知是否实际送达、无结束时间事件在不同日历服务中的显示、分享扩展的真机交互，以及 App 内网页截图的完整界面流程。识别结果始终需要用户检查。原始聊天和日历截图不公开，避免暴露个人信息。</p>
+            </details>
             <div class="project-links"><a href="../projects/screenshot-schedule/README.md">在线查看项目</a><a href="../downloads/screenshot-schedule-source.zip" download>下载源码 ZIP</a></div>
           </article>
           <article class="project">

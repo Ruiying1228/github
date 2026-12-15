@@ -1,6 +1,4 @@
 import Foundation
-import UIKit
-import Vision
 
 struct RecognitionResult: Identifiable {
     let id = UUID()
@@ -8,6 +6,10 @@ struct RecognitionResult: Identifiable {
     let text: String
     let warnings: [String]
 }
+
+#if canImport(UIKit) && canImport(Vision)
+import UIKit
+import Vision
 
 enum ScreenshotRecognition {
     static func recognize(_ image: UIImage) async throws -> String {
@@ -23,6 +25,7 @@ enum ScreenshotRecognition {
     }
     enum RecognitionError: Error { case invalidImage }
 }
+#endif
 
 enum EventParser {
     private struct TimeCandidate {
@@ -81,8 +84,8 @@ enum EventParser {
             start = combined
             hasStart = true
         }
-        warnings.append("未自动确定结束时间，请选择。")
-        let draft = Draft(title: title, start: start, end: start.addingTimeInterval(3600), location: location, notes: "", startConfirmed: hasStart, endConfirmed: false)
+        warnings.append("未识别到结束时间；这是可选项，可留空或手动填写。")
+        let draft = Draft(title: title, start: start, end: nil, location: location, notes: "", startConfirmed: hasStart, endConfirmed: false)
         return RecognitionResult(draft: draft, text: text, warnings: warnings)
     }
 

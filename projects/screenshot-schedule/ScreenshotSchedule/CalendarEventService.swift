@@ -42,28 +42,37 @@ final class CalendarEventService {
         UserDefaults(suiteName: SharedDraftRepository.appGroupIdentifier)?.set(calendar.calendarIdentifier, forKey: lastCalendarKey)
     }
 
-    func save(_ draft: Draft, to calendar: EKCalendar) throws -> String {
-        guard draft.calendarEventIdentifier == nil else {
-            throw CalendarAccessIssue.alreadyAdded
-        }
-        guard !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              draft.startConfirmed != false, draft.endConfirmed != false,
-              draft.end > draft.start else {
-            throw CalendarAccessIssue.invalidDraft
+    func save(_ draft: Draft, to calendar: EKCalendar) throws -> CalendarWriteReceipt {
+        if let validationIssue = DraftValidation.issue(for: draft) {
+            switch validationIssue {
+            case .alreadyAdded: throw CalendarAccessIssue.alreadyAdded
+            default: throw CalendarAccessIssue.invalidDraft
+            }
         }
         let event = EKEvent(eventStore: eventStore)
         event.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         event.startDate = draft.start
-        event.endDate = draft.end
+        event.endDate = DraftValidation.confirmedEnd(for: draft) ?? draft.start
         event.location = draft.location.isEmpty ? nil : draft.location
         event.notes = draft.notes.isEmpty ? nil : draft.notes
         event.calendar = calendar
+        event.addAlarm(EKAlarm(relativeOffset: -60 * 60))
         try eventStore.save(event, span: .thisEvent)
         guard let identifier = event.eventIdentifier else {
             throw CalendarAccessIssue.savedWithoutIdentifier
         }
         remember(calendar: calendar)
-        return identifier
+        let savedEvent = eventStore.event(withIdentifier: identifier)
+        let expectedEnd = DraftValidation.confirmedEnd(for: draft) ?? draft.start
+        let endDateVerified = savedEvent.map { abs($0.endDate.timeIntervalSince(expectedEnd)) < 1 }
+        let oneHourAlarmVerified = savedEvent.map { saved in
+            saved.alarms?.contains { abs($0.relativeOffset + 3600) < 1 } ?? false
+        }
+        return CalendarWriteReceipt(
+            eventIdentifier: identifier,
+            endDateVerified: endDateVerified,
+            oneHourAlarmVerified: oneHourAlarmVerified
+        )
     }
 
     static func issueMessage(for error: Error) -> String {
@@ -82,13 +91,19 @@ final class CalendarEventService {
         case .alreadyAdded:
             return "这条日程已经添加过，未再次创建。"
         case .invalidDraft:
-            return "请补齐标题、开始和结束时间，并确认结束时间晚于开始时间。草稿仍保存在 App 记录中。"
+            return "请补齐标题和开始时间；如已设置结束时间，结束时间必须晚于开始时间。草稿仍保存在 App 记录中。"
         case .savedWithoutIdentifier:
             return "系统日历已保存事件，但未返回可用于防重的事件标识。请先检查日历，避免重复添加。"
         case .unavailable:
             return "当前无法访问系统日历。草稿仍保存在 App 记录中。"
         }
     }
+}
+
+struct CalendarWriteReceipt {
+    let eventIdentifier: String
+    let endDateVerified: Bool?
+    let oneHourAlarmVerified: Bool?
 }
 
 enum CalendarAccessIssue: Error {
