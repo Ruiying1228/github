@@ -39,3 +39,52 @@
 - 日历通知是否实际送达、无结束时间事件在不同日历服务中的显示、分享扩展的真机交互仍需进一步验证。作品集不公开原始聊天/日历截图，也不展示个人日程数据。
 
 项目说明与源码：[项目 README](projects/screenshot-schedule/README.md) · [源码 ZIP](downloads/screenshot-schedule-source.zip) · [作品集页面](https://ruiying1228.github.io/github/portfolio-preview/index.html)
+
+## 新增项目案例
+
+- [我的声音课：本地语音模型与声音克隆](projects/voice-course/README.md)：以七步跟练课程讲解从示例音色到个人音色复用的工作流。课程文档已完成；本机 Intel 环境不支持 VoiceStudio 本地推理，远程后端尚未配置，因此没有可核验的生成音频。
+- [爆款视频复刻工作流](projects/hypit-video-workflow/README.md)：完成 Hypit 工具链安装修复、Skill 文件校验和本地渲染测试。116 项免费测试通过；真实视频/图片 API 尚未适配，未产出可验收的复刻成片。
+- [拼多多商品上架准备](projects/pinduoduo-listing-prep/README.md)：以工作簿整理商品资料、价格和待补字段，形成上架前检查流程。当前仍缺库存及部分 SKU 规格确认，没有实际发布到拼多多。
+
+上述项目页只保留脱敏说明与可验证状态，不包含语音样本、模型二进制包、密钥、网盘提取码、商品原图或未完成的商品资料。
+# AI作品集 | Ruiying1228
+
+面向 AI 产品、工作流与创意自动化的个人作品集。GitHub Pages 首页会展示可检查的项目状态、生成式视觉成果、自制 Skill 源码和可下载的项目包。
+
+## 入口
+
+- 在线主页：<https://ruiying1228.github.io/github/>
+- 网页源文件：[portfolio-preview/index.html](portfolio-preview/index.html)
+- Skill 源码：[skills/](skills/)
+- 编程项目：[projects/](projects/)
+- 下载包：[downloads/](downloads/)
+
+## 本地预览
+
+直接在浏览器打开 `portfolio-preview/index.html`。项目卡片和视觉素材均使用相对路径。
+
+## 发布范围
+
+仓库仅收录作品集相关的公开材料。截图日程项目不包含本地测试截图；不包含账号凭据、API 密钥、环境变量、邮件正文或用户日历数据。各项目状态会区分已验证、部分完成和未核实内容。
+
+## 记忆土豆：截图日程 iOS App
+
+以 SwiftUI 开发的 iPhone/iPad 原型，最低部署版本为 iOS 17。主流程是在 App 内置浏览器打开网页，用户主动截取当前网页；Apple Vision 在设备本地识别文字，解析出可编辑的日程草稿。核对后可保存为本机记录，或经用户授权、选择日历并再次确认后写入系统日历。照片选图与 iOS 分享扩展保留为备用入口。
+
+### 六阶段开发
+
+1. 搭建 SwiftUI 原型，完成开始、确认和记录页面及本地草稿流程。
+2. 接入 Apple Vision 本地 OCR 与中文日程字段解析；不确定的信息提示用户核对。
+3. 接入 EventKit，支持用户主动授权、选择目标日历、最终确认和写入状态记录。
+4. 增加 iOS 截图分享扩展与本机草稿同步；明确系统截图通知不能让普通 App 读取其他 App 的屏幕。
+5. 将结束时间设为可选，补充提前一小时的相对提醒、字段校验和旧记录兼容。
+6. 整理共享校验与自动化测试，完成模拟器和 iOS arm64 构建；随后将主入口调整为 App 内网页截图，截图后直接进入 OCR 草稿确认。
+
+### 已核验结果
+
+- 自动化测试通过：中文标题、日期和时间解析；必填项、开始时间与可选结束时间校验；结束时间先后关系；已添加记录防重复；旧版草稿解码兼容。
+- 开发记录确认 iPhone 17 模拟器构建、iOS arm64 构建以及模拟器安装启动成功。App 内网页截图功能已实现并通过模拟器构建；本次记录没有单独的最终 UI 全流程验收结果。
+- 用户提供的演示截图显示：聊天内容被整理成待确认日程，用户选择“个人”日历并确认后，系统返回添加成功，日历界面可见该事件。这证明一个演示案例的日历写入成功，不代表识别准确率或全面通过所有边界测试。
+- 日历通知是否实际送达、无结束时间事件在不同日历服务中的显示、分享扩展的真机交互仍需进一步验证。作品集不公开原始聊天/日历截图，也不展示个人日程数据。
+
+项目说明与源码：[项目 README](projects/screenshot-schedule/README.md) · [源码 ZIP](downloads/screenshot-schedule-source.zip) · [作品集页面](https://ruiying1228.github.io/github/portfolio-preview/index.html)
